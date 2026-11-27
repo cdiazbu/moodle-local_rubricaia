@@ -1,0 +1,43 @@
+name: Native rubric tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  phpunit:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [MOODLE_405_STABLE, MOODLE_503_STABLE]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, sodium, intl, soap, zip, gd
+          ini-values: max_input_vars=5000
+          coverage: none
+      - name: Install Moodle and initialise test databases
+        env:
+          DB: pgsql
+          MOODLE_BRANCH: ${{ matrix.branch }}
+        run: |
+          composer create-project --no-interaction --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci ^4
+          sudo locale-gen en_AU.UTF-8
+          export NVM_DIR="$HOME/.nvm"
+          ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+      - name: Check syntax and run plugin tests
+        run: |
+          ci/bin/moodle-plugin-ci phplint
+          ci/bin/moodle-plugin-ci phpunit

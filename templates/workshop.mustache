@@ -1,0 +1,26 @@
+<div class="local-rubricaia">
+    <header class="rai-hero">
+        <div>
+            <a class="rai-activity" href="{{activityurl}}">{{activity}}</a>
+            <h1>{{#str}}pluginname, local_rubricaia{{/str}}</h1>
+        </div>
+        <div class="rai-motif" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </header>
+    {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    {{#blocked}}
+    <div class="rai-panel">
+        <p>{{blocked}}</p>
+        <a class="btn btn-primary" href="{{manageurl}}">{{#str}}manage, local_rubricaia{{/str}}</a>
+        <a class="btn btn-link" href="{{activityurl}}">{{#str}}back, local_rubricaia{{/str}}</a>
+    </div>
+    {{/blocked}}
+    {{^blocked}}
+    <ol class="rai-steps" aria-label="{{#str}}steplabel, local_rubricaia{{/str}}">
+        <li {{^review}}aria-current="step"{{/review}}><span>1</span>{{#str}}prepare, local_rubricaia{{/str}}</li>
+        <li {{#review}}aria-current="step"{{/review}}><span>2</span>{{#str}}review, local_rubricaia{{/str}}</li>
+        <li><span>3</span>{{#str}}applystep, local_rubricaia{{/str}}</li>
+    </ol>
+    {{^review}}{{> local_rubricaia/prepare }}{{/review}}
+    {{#review}}{{> local_rubricaia/review }}{{/review}}
+    {{/blocked}}
+</div>

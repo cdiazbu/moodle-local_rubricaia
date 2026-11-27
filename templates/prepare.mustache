@@ -1,0 +1,60 @@
+<div class="rai-layout">
+    <section class="rai-panel" aria-labelledby="rai-prepare-heading">
+        <h2 id="rai-prepare-heading">{{#str}}preparetitle, local_rubricaia{{/str}}</h2>
+        <p class="rai-lead">{{#str}}preparelead, local_rubricaia{{/str}}</p>
+        <form method="post" action="{{url}}" data-rai-generate>
+            {{> local_rubricaia/identity }}
+            <input type="hidden" name="action" value="generate">
+            <label for="rai-task">{{#str}}task, local_rubricaia{{/str}}</label>
+            <textarea class="form-control" id="rai-task" name="task" maxlength="8000" required rows="5" aria-describedby="rai-task-hint">{{task}}</textarea>
+            <p class="rai-help" id="rai-task-hint">{{#str}}taskhint, local_rubricaia{{/str}}</p>
+            <label for="rai-focus">{{#str}}focus, local_rubricaia{{/str}} <small>· {{#str}}optional, local_rubricaia{{/str}}</small></label>
+            <textarea class="form-control" id="rai-focus" name="focus" maxlength="2000" rows="3" placeholder="{{#str}}focusplaceholder, local_rubricaia{{/str}}">{{focus}}</textarea>
+            <fieldset class="rai-structure">
+                <legend>{{#str}}structure, local_rubricaia{{/str}}</legend>
+                <div class="rai-selects">
+                    <div><label for="rai-criteria">{{#str}}criteria, local_rubricaia{{/str}}</label>
+                        <select id="rai-criteria" name="ncriteria" class="form-control">
+                            {{#criteriaoptions}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/criteriaoptions}}
+                        </select></div>
+                    <div><label for="rai-levels">{{#str}}levels, local_rubricaia{{/str}}</label>
+                        <select id="rai-levels" name="nlevels" class="form-control">
+                            {{#leveloptions}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/leveloptions}}
+                        </select></div>
+                    <div><label for="rai-language">{{#str}}language, local_rubricaia{{/str}}</label>
+                        <select id="rai-language" name="language" class="form-control">
+                            {{#languageoptions}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/languageoptions}}
+                        </select></div>
+                </div>
+            </fieldset>
+            {{#available}}
+                {{#needpolicy}}
+                <details class="rai-policy"><summary>{{#str}}readpolicy, local_rubricaia{{/str}}</summary><div>{{{policy}}}</div></details>
+                <label class="rai-check"><input type="checkbox" required name="acceptpolicy" value="1"> {{#str}}acceptpolicy, local_rubricaia{{/str}}</label>
+                {{/needpolicy}}
+                <p class="rai-help">{{#str}}sending, local_rubricaia{{/str}}</p>
+                <button type="submit" class="btn rai-primary" data-working="{{#str}}working, local_rubricaia{{/str}}">{{#str}}generate, local_rubricaia{{/str}}</button>
+            {{/available}}
+            {{^available}}
+                <div class="rai-notice" role="status">{{#str}}unavailable, local_rubricaia{{/str}}
+                    {{#settingsurl}}<a href="{{settingsurl}}">{{#str}}configureprovider, local_rubricaia{{/str}}</a>{{/settingsurl}}
+                </div>
+            {{/available}}
+        </form>
+    </section>
+    <aside class="rai-example">
+        <div class="rai-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h2>{{#str}}examplecard, local_rubricaia{{/str}}</h2>
+        <p>{{#str}}examplebody, local_rubricaia{{/str}}</p>
+        <form method="post" action="{{url}}">
+            {{> local_rubricaia/identity }}
+            <input type="hidden" name="action" value="example">
+            <label for="rai-template">{{#str}}templatechoice, local_rubricaia{{/str}}</label>
+            <select class="form-control mb-3" id="rai-template" name="exampletype">
+                <option value="oral">{{#str}}exampletitle, local_rubricaia{{/str}}</option>
+                <option value="plastic">{{#str}}plastictitle, local_rubricaia{{/str}}</option>
+            </select>
+            <button type="submit" class="btn rai-outline">{{#str}}openexample, local_rubricaia{{/str}}</button>
+        </form>
+    </aside>
+</div>

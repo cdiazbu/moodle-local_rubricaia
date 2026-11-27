@@ -1,0 +1,97 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * Rúbrica IA.
+ *
+ * @package    local_rubricaia
+ * @copyright  2026 Rúbrica IA contributors
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace local_rubricaia;
+
+/** Creates a new native definition, keeping existing grading work intact. */
+final class publisher {
+    public static function manager(\context_module $context): \grading_manager {
+        global $CFG;
+        require_once($CFG->dirroot . '/grade/grading/lib.php');
+        return get_grading_manager($context, 'mod_assign', 'submissions');
+    }
+
+    /** Read-only eligibility check, also run immediately before publishing. */
+    public static function blocker(\context_module $context, int $assignid): ?string {
+        global $DB;
+        $manager = self::manager($context);
+        $method = $manager->get_active_method();
+        if ($method && $method !== 'rubric') {
+            return 'othermethod';
+        }
+        if (!isset($manager->get_available_methods(false)['rubric'])) {
+            return 'norubric';
+        }
+        $area = ['contextid' => $context->id, 'component' => 'mod_assign', 'areaname' => 'submissions'];
+        $areaid = $DB->get_field('grading_areas', 'id', $area);
+        if ($areaid && $DB->record_exists('grading_definitions', ['areaid' => $areaid, 'method' => 'rubric'])) {
+            return 'alreadydefined';
+        }
+        if ((float)$DB->get_field('assign', 'grade', ['id' => $assignid], MUST_EXIST) <= 0) {
+            return 'needpoints';
+        }
+        $graded = $DB->record_exists_select('assign_grades', 'assignment = ? AND grade >= 0', [$assignid]);
+        $ingradebook = $DB->record_exists_sql("SELECT 1 FROM {grade_grades} g
+            JOIN {grade_items} i ON i.id = g.itemid
+           WHERE i.itemtype = 'mod' AND i.itemmodule = 'assign' AND i.iteminstance = ? AND i.itemnumber = 0
+             AND (g.finalgrade IS NOT NULL OR g.rawgrade IS NOT NULL)", [$assignid]);
+        return ($graded || $ingradebook) ? 'alreadygraded' : null;
+    }
+
+    public static function apply(\context_module $context, int $assignid, array $rubric): void {
+        global $DB;
+        require_capability('local/rubricaia:create', $context);
+        require_capability('moodle/grade:managegradingforms', $context);
+        $factory = \core\lock\lock_config::get_lock_factory('local_rubricaia');
+        $lock = $factory->get_lock('publish_' . $context->id, 10);
+        if (!$lock) {
+            throw new \moodle_exception('busy', 'local_rubricaia');
+        }
+        try {
+            $transaction = $DB->start_delegated_transaction();
+            try {
+                if ($reason = self::blocker($context, $assignid)) {
+                    throw new \moodle_exception($reason, 'local_rubricaia');
+                }
+                $manager = self::manager($context);
+                $manager->set_active_method('rubric');
+                $controller = $manager->get_controller('rubric');
+                if ($controller->is_form_defined()) {
+                    throw new \moodle_exception('alreadydefined', 'local_rubricaia');
+                }
+                $definition = $controller->get_definition_for_editing();
+                $definition->name = $rubric['title'];
+                $definition->description_editor = ['text' => '', 'format' => FORMAT_PLAIN, 'itemid' => 0];
+                $definition->status = \gradingform_controller::DEFINITION_STATUS_READY;
+                foreach ($rubric['criteria'] as $i => $row) {
+                    $criterion = ['description' => $row['name'], 'descriptionformat' => FORMAT_PLAIN,
+                        'sortorder' => $i + 1, 'levels' => []];
+                    foreach ($row['levels'] as $j => $level) {
+                        $criterion['levels']['NEWID' . ($j + 1)] = ['definition' => $level['text'],
+                            'definitionformat' => FORMAT_PLAIN, 'score' => $level['score']];
+                    }
+                    $definition->rubric['criteria']['NEWID' . ($i + 1)] = $criterion;
+                }
+                $controller->update_definition($definition);
+                $transaction->allow_commit();
+            } catch (\Throwable $e) {
+                $transaction->rollback($e);
+            }
+        } finally {
+            $lock->release();
+        }
+    }
+}

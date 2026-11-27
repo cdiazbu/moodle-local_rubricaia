@@ -1,0 +1,66 @@
+<section class="rai-panel">
+    {{#example}}<p class="rai-source">{{#str}}examplesource, local_rubricaia{{/str}}</p>{{/example}}
+    <h2>{{#str}}reviewtitle, local_rubricaia{{/str}}</h2>
+    <p class="rai-lead">{{#str}}reviewlead, local_rubricaia{{/str}}</p>
+    <form action="{{url}}" method="post" data-rai-review>
+        {{> local_rubricaia/identity }}
+        <label for="rai-title">{{#str}}title, local_rubricaia{{/str}}</label>
+        <input class="form-control" id="rai-title" name="title" value="{{title}}" required maxlength="200">
+        <details class="rai-preview" hidden data-rai-preview>
+            <summary>{{#str}}matrixpreview, local_rubricaia{{/str}}</summary>
+            <div class="rai-matrix-wrap" tabindex="0" role="region" aria-label="{{#str}}matrixpreview, local_rubricaia{{/str}}">
+                <table class="rai-matrix">
+                    <caption></caption>
+                    <thead><tr><th scope="col">{{#str}}criterion, local_rubricaia{{/str}}</th>
+                        {{#matrixlevels}}<th scope="col">{{#str}}level, local_rubricaia{{/str}} {{.}}</th>{{/matrixlevels}}
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn rai-outline" data-rai-print>{{#str}}printmatrix, local_rubricaia{{/str}}</button>
+        </details>
+        <p class="rai-help">{{#str}}scorehint, local_rubricaia{{/str}}</p>
+        <div data-rai-rows data-invalidscores="{{#str}}invalidscores, local_rubricaia{{/str}}" data-points="{{#str}}score, local_rubricaia{{/str}}">
+        {{#rows}}
+        <fieldset class="rai-criterion" data-rai-row>
+            <legend>{{#str}}criterion, local_rubricaia{{/str}} <span data-rai-index>{{ordinal}}</span></legend>
+            <input type="hidden" name="roworder[]" value="{{ci}}">
+            <label class="rai-visually-hidden" for="rai-c-{{ci}}">{{#str}}criterion, local_rubricaia{{/str}} <span data-rai-index>{{ordinal}}</span></label>
+            <input class="form-control rai-criterion-name" id="rai-c-{{ci}}" name="name_{{ci}}" value="{{name}}" maxlength="200" required>
+            <div class="rai-row-tools" hidden>
+                <span class="rai-weight">{{#str}}weight, local_rubricaia{{/str}} <strong data-rai-weight></strong></span>
+                <div class="rai-moves">
+                    <button type="button" class="btn rai-move" data-rai-move="up">{{#str}}moveup, local_rubricaia{{/str}}</button>
+                    <button type="button" class="btn rai-move" data-rai-move="down">{{#str}}movedown, local_rubricaia{{/str}}</button>
+                </div>
+            </div>
+            <div class="rai-levels">
+                {{#levels}}
+                <div class="rai-level">
+                    <label for="rai-d-{{ci}}-{{li}}">{{#str}}level, local_rubricaia{{/str}} {{ordinal}}</label>
+                    <textarea class="form-control" name="descriptor_{{ci}}_{{li}}" id="rai-d-{{ci}}-{{li}}" rows="5" required maxlength="600">{{text}}</textarea>
+                    <div class="rai-score"><label for="rai-s-{{ci}}-{{li}}">{{#str}}score, local_rubricaia{{/str}}</label>
+                        <input class="form-control" type="number" id="rai-s-{{ci}}-{{li}}" name="score_{{ci}}_{{li}}" value="{{score}}" min="0" max="999" step="1" required data-rai-score>
+                    </div>
+                </div>
+                {{/levels}}
+            </div>
+        </fieldset>
+        {{/rows}}
+        </div>
+        <span class="rai-visually-hidden" role="status" data-rai-position></span>
+        <div class="rai-apply">
+            <div><strong>{{#str}}totallabel, local_rubricaia{{/str}} · <output aria-live="polite" data-rai-total>{{total}}</output></strong>
+                <p>{{#str}}gradehint, local_rubricaia, {{grademax}}{{/str}}</p></div>
+            <div class="rai-actions">
+                <button type="submit" class="btn rai-outline" name="action" value="savedraft">{{#str}}savedraft, local_rubricaia{{/str}}</button>
+                <button type="submit" class="btn rai-primary" name="action" value="apply">{{#str}}apply, local_rubricaia{{/str}}</button>
+            </div>
+        </div>
+    </form>
+    <form method="post" action="{{url}}" class="rai-restart" data-confirm="{{#str}}restartconfirm, local_rubricaia{{/str}}">
+        {{> local_rubricaia/identity }}
+        <input type="hidden" name="action" value="restart">
+        <button class="btn btn-link" type="submit">{{#str}}restart, local_rubricaia{{/str}}</button>
+    </form>
+</section>
