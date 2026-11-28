@@ -34,7 +34,9 @@ namespace local_rubricaia;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class rubric_test extends \advanced_testcase {
-    /** A structural edit keeps unfinished text, order and custom points. */
+    /**
+     * A structural edit keeps unfinished text, order and custom points.
+     */
     public function test_resize_partial_draft(): void {
         $draft = workshop::example();
         $draft['criteria'][0]['levels'][3] = ['text' => '', 'score' => 6];
@@ -47,6 +49,9 @@ final class rubric_test extends \advanced_testcase {
         rubric::resize(rubric::resize($draft, 'removecriterion', 2), 'removecriterion', 1);
     }
 
+    /**
+     * Verify reject duplicate scores after manual edit.
+     */
     public function test_reject_duplicate_scores_after_manual_edit(): void {
         $draft = workshop::example();
         $draft['criteria'][1]['levels'][2]['score'] = 1;
@@ -54,11 +59,17 @@ final class rubric_test extends \advanced_testcase {
         rubric::validate($draft, 3, 4, false);
     }
 
+    /**
+     * Verify reject partial provider output.
+     */
     public function test_reject_partial_provider_output(): void {
         $this->expectException(\moodle_exception::class);
         rubric::decode('{"title":"Report","criteria":[]}', 3, 4);
     }
 
+    /**
+     * Verify markdown json and teacher score weight.
+     */
     public function test_markdown_json_and_teacher_score_weight(): void {
         $json = '{"title":"Report","criteria":[{"name":"Accuracy","levels":["No data","Cites data"]},'
             . '{"name":"Reasoning","levels":["No link","Explains link"]}]}';

@@ -52,6 +52,9 @@ final class publisher_test extends \advanced_testcase {
         $this->assertSame(21, workshop::review($draft, true)['total']);
     }
 
+    /**
+     * Verify native ready definition and repeat protection.
+     */
     public function test_native_ready_definition_and_repeat_protection(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
