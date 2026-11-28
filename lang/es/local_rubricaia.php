@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Rúbrica IA.
@@ -139,3 +147,15 @@ $string['weight'] = 'Peso en la nota';
 $string['moveup'] = '↑ Subir';
 $string['movedown'] = '↓ Bajar';
 $string['invalidorder'] = 'No se ha podido leer el orden de los criterios. Vuelve a abrir el borrador.';
+$string['editstructure'] = 'Cambiar la estructura';
+$string['addcriterion'] = 'Añadir criterio';
+$string['addlevel'] = 'Añadir un nivel a todos los criterios';
+$string['removelevel'] = 'Quitar el último nivel de todos los criterios';
+$string['removecriterion'] = 'Quitar criterio';
+$string['restorestructure'] = 'Restaurar el borrador anterior al cambio de estructura';
+$string['restoreconfirm'] = 'Se recuperará el borrador anterior al cambio de estructura. ¿Descartar las ediciones posteriores?';
+$string['lockeditem'] = 'El ítem de esta tarea está bloqueado en el libro de calificaciones. Puedes aplicar la rúbrica ahora. Para registrar notas, desbloquea el ítem en la configuración del libro de calificaciones.';
+$string['sessioncurrent'] = 'Borrador guardado en esta sesión.';
+$string['pendingchanges'] = 'Tienes cambios pendientes de guardar.';
+$string['invalidjson'] = 'El proveedor devolvió una respuesta ilegible o incompleta. Prueba con menos criterios o niveles. Una nueva generación puede consumir cuota.';
+$string['badcell'] = 'Criterio {$a->criterion}, nivel {$a->level}. {$a->reason}';

@@ -1,3 +1,16 @@
+{{!
+    @template local_rubricaia/identity
+
+    Session and assignment fields for workshop forms.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "url": "/local/rubricaia/index.php?id=12",
+        "sesskey": "example",
+        "token": "example"
+    }
+}}
 <input type="hidden" name="id" value="{{cmid}}">
 <input type="hidden" name="sesskey" value="{{sesskey}}">
 <input type="hidden" name="token" value="{{token}}">

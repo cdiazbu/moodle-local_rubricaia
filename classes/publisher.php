@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Rúbrica IA.
@@ -16,15 +24,46 @@
 
 namespace local_rubricaia;
 
-/** Creates a new native definition, keeping existing grading work intact. */
+/**
+ * Creates a new native definition, keeping existing grading work intact.
+ *
+ * @package    local_rubricaia
+ * @copyright  2026 Rúbrica IA contributors
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class publisher {
+    /**
+     * Check the assignment's primary grade item before the teacher activates the rubric.
+     *
+     * @param int $assignid Assignment instance ID.
+     * @return bool Whether the gradebook item is locked.
+     */
+    public static function grade_locked(int $assignid): bool {
+        global $CFG;
+        require_once($CFG->libdir . '/gradelib.php');
+        $item = \grade_item::fetch(['itemtype' => 'mod', 'itemmodule' => 'assign', 'iteminstance' => $assignid, 'itemnumber' => 0]);
+        return $item && $item->is_locked();
+    }
+
+    /**
+     * Get the native grading manager for assignment submissions.
+     *
+     * @param \context_module $context Module context.
+     * @return \grading_manager Native grading manager.
+     */
     public static function manager(\context_module $context): \grading_manager {
         global $CFG;
         require_once($CFG->dirroot . '/grade/grading/lib.php');
         return get_grading_manager($context, 'mod_assign', 'submissions');
     }
 
-    /** Read-only eligibility check, also run immediately before publishing. */
+    /**
+     * Find an existing grade or definition that prevents publication.
+     *
+     * @param \context_module $context Module context.
+     * @param int $assignid Assignment instance ID.
+     * @return ?string Language string identifier or null.
+     */
     public static function blocker(\context_module $context, int $assignid): ?string {
         global $DB;
         $manager = self::manager($context);
@@ -51,6 +90,13 @@ final class publisher {
         return ($graded || $ingradebook) ? 'alreadygraded' : null;
     }
 
+    /**
+     * Create the reviewed native rubric inside a transaction.
+     *
+     * @param \context_module $context Module context.
+     * @param int $assignid Assignment instance ID.
+     * @param array $rubric Validated teacher draft.
+     */
     public static function apply(\context_module $context, int $assignid, array $rubric): void {
         global $DB;
         require_capability('local/rubricaia:create', $context);

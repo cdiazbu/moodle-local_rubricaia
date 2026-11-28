@@ -98,6 +98,10 @@
 .local-rubricaia .rai-matrix strong, .local-rubricaia .rai-matrix small { display: block; color: var(--rai-muted); font-size: .85em; }
 .local-rubricaia .rai-matrix strong { margin-bottom: .35rem; }
 .local-rubricaia .rai-matrix small { margin-top: .35rem; }
+.local-rubricaia .rai-structure-tools { margin-bottom: 1rem; }
+.local-rubricaia .rai-structure-tools .rai-actions { margin-top: .5rem; }
+.local-rubricaia .rai-field-error { color: #8b2526; display: block; margin-top: .4rem; }
+.local-rubricaia .rai-save-state { font-size: .9rem; color: var(--rai-muted); margin: .8rem 0 .4rem; }
 @media print {
     body:has(.local-rubricaia .rai-preview[open]) *:not(:has(.rai-matrix), .rai-matrix, .rai-matrix *) { display: none !important; }
     body:has(.local-rubricaia .rai-preview[open]), body:has(.local-rubricaia .rai-preview[open]) *:has(.rai-matrix) {
@@ -108,7 +112,8 @@
     .local-rubricaia .rai-matrix { table-layout: fixed; font-size: 9pt; }
     .local-rubricaia .rai-matrix th, .local-rubricaia .rai-matrix td { min-width: 0; padding: .35rem; }
     .local-rubricaia .rai-matrix thead th { background: white; color: black; }
-    .local-rubricaia .rai-matrix tr { break-inside: avoid; }
+    .local-rubricaia .rai-matrix thead { display: table-header-group; }
+    .local-rubricaia .rai-matrix tr { break-inside: auto; }
 }
 @media (max-width: 760px) {
     .local-rubricaia .rai-layout { grid-template-columns: 1fr; }

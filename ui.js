@@ -6,13 +6,41 @@
         const list = review.querySelector('[data-rai-rows]');
         const preview = review.querySelector('[data-rai-preview]');
         const matrix = preview.querySelector('table');
+        const status = review.querySelector('[data-rai-state]');
+        let dirty = review.hasAttribute('data-rai-unsaved');
+        function beforeLeave(event) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+        function updateStatus(pending) {
+            dirty = pending;
+            const message = pending ? status.dataset.pending : status.dataset.saved;
+            if (status.textContent !== message) {
+                status.textContent = message;
+            }
+            if (pending) {
+                window.addEventListener('beforeunload', beforeLeave);
+            } else {
+                window.removeEventListener('beforeunload', beforeLeave);
+            }
+        }
+        updateStatus(dirty);
+        status.hidden = false;
+        review.addEventListener('submit', event => {
+            if (dirty && event.submitter?.dataset.raiRestore && !window.confirm(event.submitter.dataset.raiRestore)) {
+                event.preventDefault();
+                return;
+            }
+            window.removeEventListener('beforeunload', beforeLeave);
+        });
+        window.addEventListener('pageshow', () => updateStatus(dirty));
         const percent = new Intl.NumberFormat(document.documentElement.lang || undefined,
             {style: 'percent', maximumFractionDigits: 1});
 
         function renderMatrix(rows) {
             const body = matrix.tBodies[0];
             body.replaceChildren();
-            matrix.caption.textContent = review.elements.title.value;
+            matrix.querySelector('[data-rai-caption]').textContent = review.elements.title.value;
             rows.forEach(row => {
                 const line = body.insertRow();
                 const heading = document.createElement('th');
@@ -37,19 +65,34 @@
                 const scores = Array.from(row.querySelectorAll('[data-rai-score]'));
                 scores.forEach((input, i) => {
                     const value = input.valueAsNumber;
-                    const invalid = i === 0 ? value !== 0 : value <= scores[i - 1].valueAsNumber;
+                    const invalid = !/^(0|[1-9][0-9]{0,2})$/.test(input.value)
+                        || (i === 0 ? value !== 0 : value <= scores[i - 1].valueAsNumber);
                     input.setCustomValidity(input.value && invalid ? list.dataset.invalidscores : '');
+                    const error = input.closest('.rai-level').querySelector('.rai-field-error');
+                    const show = input.validity.customError || input.validity.badInput;
+                    error.textContent = show ? list.dataset.invalidscores : '';
+                    error.hidden = !show;
+                    input.setAttribute('aria-invalid', String(show));
+                    if (show) {
+                        input.setAttribute('aria-describedby', error.id);
+                    } else {
+                        input.removeAttribute('aria-describedby');
+                    }
                 });
                 return scores.every(input => input.validity.valid) ? scores[scores.length - 1].valueAsNumber : NaN;
             });
             const total = maxima.reduce((sum, value) => sum + value, 0);
             review.querySelector('[data-rai-total]').textContent = Number.isFinite(total) ? String(total) : '—';
+            review.querySelector('[data-rai-printtotal]').textContent = review.querySelector('[data-rai-total]').textContent;
             rows.forEach((row, index) => {
                 row.querySelectorAll('[data-rai-index]').forEach(number => { number.textContent = index + 1; });
                 row.querySelector('[data-rai-weight]').textContent = total > 0 ? percent.format(maxima[index] / total) : '—';
                 row.querySelector('[data-rai-move="up"]').disabled = index === 0;
                 row.querySelector('[data-rai-move="down"]').disabled = index === rows.length - 1;
                 row.querySelector('.rai-row-tools').hidden = false;
+                row.querySelectorAll('.rai-move, .rai-remove').forEach(button => {
+                    button.setAttribute('aria-label', button.textContent.trim() + ' · ' + row.querySelector('.rai-criterion-name').value);
+                });
             });
             if (preview.open) {
                 renderMatrix(rows);
@@ -69,11 +112,23 @@
                 list.insertBefore(row.nextElementSibling, row);
             }
             refresh();
+            updateStatus(true);
             (button.disabled ? row.querySelector('[data-rai-move]:enabled') : button).focus();
             review.querySelector('[data-rai-position]').textContent =
                 row.querySelector('legend').textContent.trim() + ' · ' + row.querySelector('.rai-criterion-name').value;
         });
-        review.addEventListener('input', refresh);
+        review.addEventListener('input', () => {
+            refresh();
+            updateStatus(true);
+        });
+        const restart = review.parentElement.querySelector('[data-confirm]');
+        restart.addEventListener('submit', event => {
+            if (!window.confirm(restart.dataset.confirm)) {
+                event.preventDefault();
+            } else {
+                window.removeEventListener('beforeunload', beforeLeave);
+            }
+        });
         preview.addEventListener('toggle', () => {
             if (preview.open) {
                 renderMatrix(Array.from(list.children));
@@ -103,14 +158,6 @@
         const review = app.querySelector('[data-rai-review]');
         if (review) {
             setupReview(review);
-        }
-        const restart = app.querySelector('[data-confirm]');
-        if (restart) {
-            restart.addEventListener('submit', function(event) {
-                if (!window.confirm(restart.dataset.confirm)) {
-                    event.preventDefault();
-                }
-            });
         }
     }
     if (document.readyState === 'loading') {

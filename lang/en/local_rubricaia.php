@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Rúbrica IA.
@@ -139,3 +147,15 @@ $string['weight'] = 'Grade weight';
 $string['moveup'] = '↑ Move up';
 $string['movedown'] = '↓ Move down';
 $string['invalidorder'] = 'The criterion order could not be read. Reopen the draft.';
+$string['editstructure'] = 'Change rubric structure';
+$string['addcriterion'] = 'Add criterion';
+$string['addlevel'] = 'Add a level to every criterion';
+$string['removelevel'] = 'Remove the last level from every criterion';
+$string['removecriterion'] = 'Remove criterion';
+$string['restorestructure'] = 'Restore draft from before the structural change';
+$string['restoreconfirm'] = 'Restore the draft from before the structural change and discard subsequent edits?';
+$string['lockeditem'] = 'This assignment’s grade item is locked. You can apply the rubric now. To record grades, unlock the item in gradebook setup.';
+$string['sessioncurrent'] = 'Draft saved in this session.';
+$string['pendingchanges'] = 'You have unsaved changes.';
+$string['invalidjson'] = 'The provider returned an unreadable or incomplete response. Try fewer criteria or levels. Generating again may use more quota.';
+$string['badcell'] = 'Criterion {$a->criterion}, level {$a->level}. {$a->reason}';

@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Rúbrica IA.
@@ -61,7 +69,7 @@ $error = '';
 $rawreview = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
-    $action = required_param('action', PARAM_ALPHA);
+    $action = required_param('action', PARAM_ALPHANUM);
     $token = required_param('token', PARAM_ALPHANUM);
     try {
         if (!hash_equals($state['token'], $token)) {
@@ -100,7 +108,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else if ($action === 'restart' && $state['rubric'] !== null) {
             $state['rubric'] = null;
             $state['example'] = false;
-        } else if (in_array($action, ['apply', 'savedraft'], true) && $state['rubric'] !== null) {
+            unset($state['previous']);
+        } else if ($action === 'restore' && isset($state['previous'])) {
+            $state['rubric'] = $state['previous'];
+            unset($state['previous']);
+        } else if ($state['rubric'] !== null) {
             $rows = $state['rubric']['criteria'];
             $nlevels = count($rows[0]['levels']);
             $indices = array_keys($rows);
@@ -121,13 +133,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $rawreview['criteria'][] = $record;
             }
-            $rubric = rubric::validate($rawreview, count($rows), $nlevels, false);
-            if ($action === 'apply') {
-                publisher::apply($context, $assignment->id, $rubric);
-                unset($SESSION->local_rubricaia[$id]);
-                redirect($manageurl, get_string('applied', $st), null, \core\output\notification::NOTIFY_SUCCESS);
+            if (in_array($action, ['apply', 'savedraft'], true)) {
+                $rubric = rubric::validate($rawreview, count($rows), $nlevels, false);
+                if ($action === 'apply') {
+                    publisher::apply($context, $assignment->id, $rubric);
+                    unset($SESSION->local_rubricaia[$id]);
+                    redirect($manageurl, get_string('applied', $st), null, \core\output\notification::NOTIFY_SUCCESS);
+                }
+                $state['rubric'] = $rubric;
+                unset($state['previous']);
+            } else {
+                $position = null;
+                if (preg_match('/^removecriterion([0-7])$/D', $action, $match)) {
+                    $position = array_search((int)$match[1], $order, true);
+                    if ($position === false) {
+                        throw new moodle_exception('invalidorder', $st);
+                    }
+                    $action = 'removecriterion';
+                }
+                $state['rubric'] = rubric::resize($rawreview, $action, $position);
+                $state['previous'] = $rawreview;
             }
-            $state['rubric'] = $rubric;
         } else {
             throw new moodle_exception('staledraft', $st);
         }
@@ -166,6 +192,9 @@ $data = [
 ];
 if ($review) {
     $data += workshop::review($rawreview ?: $state['rubric'], $state['example']);
+    $data['unsaved'] = $rawreview !== null;
+    $data['canrestore'] = isset($state['previous']);
+    $data['gradelocked'] = publisher::grade_locked($assignment->id);
 }
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_rubricaia/workshop', $data);

@@ -37,7 +37,13 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           export NVM_DIR="$HOME/.nvm"
           ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
-      - name: Check syntax and run plugin tests
+      - name: Check plugin code and templates
         run: |
           ci/bin/moodle-plugin-ci phplint
+          ci/bin/moodle-plugin-ci phpcs --max-warnings 0
+          ci/bin/moodle-plugin-ci phpdoc
+          ci/bin/moodle-plugin-ci mustache
+          node --check plugin/ui.js
+      - name: Check rubric editing and native grading
+        run: |
           ci/bin/moodle-plugin-ci phpunit

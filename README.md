@@ -15,6 +15,10 @@ Requires Moodle 4.5 or later, Assignments and the standard Rubric grading method
 3. Edit descriptors and scores, move criteria, and check their percentage weights. Preview the matrix to compare levels or print it. Score each criterion from zero in strictly increasing whole numbers.
 4. Save a session draft to return to it later or apply it to the assignment. Moodle opens the native grading definition and scales the rubric total to the assignment maximum. Applying requires a point-graded assignment without grades or an existing grading definition.
 
+## Editing the structure
+
+Use **Change rubric structure** to add a criterion or change the number of levels across all criteria. Each criterion has a remove button. Structural changes keep the current edits in the session and offer one step of restoration. Save the draft before leaving. The printable matrix includes the assignment, rubric total and grade scale.
+
 ## Generate with AI
 
 A site administrator configures the institution’s provider in Moodle's AI subsystem and enables **Generate text**. A hosted provider requires outbound HTTPS and may charge according to the institution's plan. The plugin is free and contains no credentials. Each site manages its own keys and quotas. The teacher selects 2–8 criteria, 2–5 levels and an output language, adds instructions and requests a draft. Moodle manages acceptance of its AI policy.

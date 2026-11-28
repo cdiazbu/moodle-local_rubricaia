@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Rúbrica IA.
@@ -19,8 +27,20 @@ namespace local_rubricaia;
 use core_ai\aiactions\generate_text;
 use core_ai\manager;
 
-/** Delegates credentials, provider routing, rate limits and usage records to Moodle. */
+/**
+ * Delegates credentials, provider routing, rate limits and usage records to Moodle.
+ *
+ * @package    local_rubricaia
+ * @copyright  2026 Rúbrica IA contributors
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class ai {
+    /**
+     * Check whether text generation is available at the assignment.
+     *
+     * @param \context_module $context Module context.
+     * @return bool Whether a text provider can process the action.
+     */
     public static function available(\context_module $context): bool {
         $manager = \core\di::get(manager::class);
         return $manager->is_action_available(generate_text::class)
@@ -28,6 +48,14 @@ final class ai {
                 || $manager->is_action_enabled_in_context($context, generate_text::class));
     }
 
+    /**
+     * Request and validate a rubric through the site AI manager.
+     *
+     * @param \context_module $context Module context.
+     * @param int $userid Requesting user.
+     * @param array $brief Validated teaching brief.
+     * @return array Normalised rubric.
+     */
     public static function generate(\context_module $context, int $userid, array $brief): array {
         if (!self::available($context)) {
             throw new \moodle_exception('unavailable', 'local_rubricaia');

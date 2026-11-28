@@ -1,3 +1,39 @@
+{{!
+    @template local_rubricaia/prepare
+
+    Task brief, generation settings and offline templates.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "url": "/local/rubricaia/index.php?id=12",
+        "sesskey": "example",
+        "token": "example",
+        "available": true,
+        "task": "Present a material",
+        "criteriaoptions": [
+            {
+                "value": 3,
+                "label": "3",
+                "selected": true
+            }
+        ],
+        "leveloptions": [
+            {
+                "value": 2,
+                "label": "2",
+                "selected": true
+            }
+        ],
+        "languageoptions": [
+            {
+                "value": "en",
+                "label": "English",
+                "selected": true
+            }
+        ]
+    }
+}}
 <div class="rai-layout">
     <section class="rai-panel" aria-labelledby="rai-prepare-heading">
         <h2 id="rai-prepare-heading">{{#str}}preparetitle, local_rubricaia{{/str}}</h2>
