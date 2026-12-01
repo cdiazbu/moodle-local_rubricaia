@@ -49,6 +49,12 @@
     {{#blocked}}
     <div class="rai-panel">
         <p>{{blocked}}</p>
+        {{#canforget}}
+        <form method="post" action="{{url}}">
+            {{> local_rubricaia/identity }}
+            <button type="submit" name="action" value="restart" class="btn btn-outline-secondary">{{#str}}forgetdraft, local_rubricaia{{/str}}</button>
+        </form>
+        {{/canforget}}
         <a class="btn btn-primary" href="{{manageurl}}">{{#str}}manage, local_rubricaia{{/str}}</a>
         <a class="btn btn-link" href="{{activityurl}}">{{#str}}back, local_rubricaia{{/str}}</a>
     </div>

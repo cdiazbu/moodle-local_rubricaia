@@ -23,6 +23,7 @@
  */
 
 use local_rubricaia\ai;
+use local_rubricaia\drafts;
 use local_rubricaia\publisher;
 use local_rubricaia\rubric;
 use local_rubricaia\workshop;
@@ -56,6 +57,11 @@ $admin = has_capability('moodle/site:config', context_system::instance());
 $drafts = $SESSION->local_rubricaia ?? [];
 // Bound temporary session storage on shared teaching accounts.
 $drafts = array_filter($drafts, static fn($d) => $d['time'] > time() - DAYSECS);
+$saved = drafts::get($context->id, $USER->id);
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+if (!$post && ($drafts[$id]['revision'] ?? null) !== ($saved->revision ?? null)) {
+    unset($drafts[$id]);
+}
 if (!isset($drafts[$id])) {
     $defaultlang = substr(current_language(), 0, 2);
     $intro = trim(content_to_text($assignment->intro, $assignment->introformat));
@@ -63,11 +69,18 @@ if (!isset($drafts[$id])) {
     $drafts[$id] = ['token' => bin2hex(random_bytes(16)), 'time' => time(), 'rubric' => null, 'example' => false,
         'brief' => ['task' => \core_text::substr($task, 0, 8000), 'focus' => '', 'ncriteria' => 4, 'nlevels' => 4,
             'language' => array_key_exists($defaultlang, workshop::languages()) ? $defaultlang : 'es']];
+    if ($saved) {
+        $content = json_decode($saved->content, true, 512, JSON_THROW_ON_ERROR);
+        $drafts[$id]['rubric'] = $content['rubric'];
+        $drafts[$id]['example'] = $content['example'];
+        $drafts[$id]['revision'] = $saved->revision;
+        $drafts[$id]['saved'] = true;
+    }
 }
 $state = $drafts[$id];
 $error = '';
 $rawreview = null;
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($post) {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHANUM);
     $token = required_param('token', PARAM_ALPHANUM);
@@ -75,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!hash_equals($state['token'], $token)) {
             throw new moodle_exception('staledraft', $st);
         }
-        if ($reason) {
+        if ($reason && !($action === 'restart' && $saved)) {
             throw new moodle_exception($reason, $st);
         }
         if ($action === 'generate' && $state['rubric'] === null) {
@@ -106,12 +119,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $state['rubric'] = workshop::example(optional_param('exampletype', 'oral', PARAM_ALPHA));
             $state['example'] = true;
         } else if ($action === 'restart' && $state['rubric'] !== null) {
+            drafts::write($context, $assignment->id, $state['revision'] ?? null, null);
             $state['rubric'] = null;
             $state['example'] = false;
-            unset($state['previous']);
+            unset($state['previous'], $state['revision'], $state['saved']);
         } else if ($action === 'restore' && isset($state['previous'])) {
             $state['rubric'] = $state['previous'];
-            unset($state['previous']);
+            unset($state['previous'], $state['saved']);
         } else if ($state['rubric'] !== null) {
             $rows = $state['rubric']['criteria'];
             $nlevels = count($rows[0]['levels']);
@@ -133,14 +147,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $rawreview['criteria'][] = $record;
             }
-            if (in_array($action, ['apply', 'savedraft'], true)) {
+            if ($action === 'apply') {
                 $rubric = rubric::validate($rawreview, count($rows), $nlevels, false);
-                if ($action === 'apply') {
-                    publisher::apply($context, $assignment->id, $rubric);
-                    unset($SESSION->local_rubricaia[$id]);
-                    redirect($manageurl, get_string('applied', $st), null, \core\output\notification::NOTIFY_SUCCESS);
-                }
-                $state['rubric'] = $rubric;
+                publisher::apply($context, $assignment->id, $rubric, $state['revision'] ?? null);
+                unset($SESSION->local_rubricaia[$id]);
+                redirect($manageurl, get_string('applied', $st), null, \core\output\notification::NOTIFY_SUCCESS);
+            } else if ($action === 'savedraft') {
+                $content = ['rubric' => $rawreview, 'example' => $state['example']];
+                $state['revision'] = drafts::write($context, $assignment->id, $state['revision'] ?? null, $content);
+                $state['rubric'] = $rawreview;
+                $state['saved'] = true;
                 unset($state['previous']);
             } else {
                 $position = null;
@@ -153,6 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $state['rubric'] = rubric::resize($rawreview, $action, $position);
                 $state['previous'] = $rawreview;
+                unset($state['saved']);
             }
         } else {
             throw new moodle_exception('staledraft', $st);
@@ -166,7 +183,7 @@ $state['time'] = time();
 unset($drafts[$id]);
 $drafts[$id] = $state;
 $SESSION->local_rubricaia = array_slice($drafts, -8, null, true);
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
+if ($post && $error === '') {
     if ($action === 'savedraft') {
         redirect($url, get_string('draftsaved', $st), null, \core\output\notification::NOTIFY_SUCCESS);
     }
@@ -182,6 +199,8 @@ $data = [
     'activity' => format_string($assignment->name, true, ['context' => $context, 'escape' => false]),
     'activityurl' => $activityurl->out(false), 'manageurl' => $manageurl->out(false), 'error' => $error,
     'blocked' => $reason ? get_string($reason, $st) : '', 'review' => $review, 'available' => $available,
+    'draftstatus' => get_string(empty($state['saved']) ? 'sessioncurrent' : 'draftcurrent', $st),
+    'canforget' => $reason && $saved,
     'settingsurl' => $admin ? (new moodle_url('/admin/settings.php', ['section' => 'aiprovider']))->out(false) : '',
     'needpolicy' => !$accepted, 'policy' => get_string('userpolicy', 'core_ai'),
     'task' => $brief['task'], 'focus' => $brief['focus'],

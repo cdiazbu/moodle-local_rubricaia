@@ -91,24 +91,37 @@ final class publisher {
     }
 
     /**
-     * Create the reviewed native rubric inside a transaction.
+     * Serialize changes to saved drafts and the native definition for one assignment.
      *
      * @param \context_module $context Module context.
-     * @param int $assignid Assignment instance ID.
-     * @param array $rubric Validated teacher draft.
+     * @return \core\lock\lock Assignment lock. The caller must release it.
      */
-    public static function apply(\context_module $context, int $assignid, array $rubric): void {
-        global $DB;
-        require_capability('local/rubricaia:create', $context);
-        require_capability('moodle/grade:managegradingforms', $context);
+    public static function lock(\context_module $context): \core\lock\lock {
         $factory = \core\lock\lock_config::get_lock_factory('local_rubricaia');
         $lock = $factory->get_lock('publish_' . $context->id, 10);
         if (!$lock) {
             throw new \moodle_exception('busy', 'local_rubricaia');
         }
+        return $lock;
+    }
+
+    /**
+     * Create the reviewed native rubric inside a transaction.
+     *
+     * @param \context_module $context Module context.
+     * @param int $assignid Assignment instance ID.
+     * @param array $rubric Validated teacher draft.
+     * @param string|null $revision Revision seen by the current teacher.
+     */
+    public static function apply(\context_module $context, int $assignid, array $rubric, ?string $revision = null): void {
+        global $DB, $USER;
+        require_capability('local/rubricaia:create', $context);
+        require_capability('moodle/grade:managegradingforms', $context);
+        $lock = self::lock($context);
         try {
             $transaction = $DB->start_delegated_transaction();
             try {
+                $saved = drafts::current($context->id, $USER->id, $revision);
                 if ($reason = self::blocker($context, $assignid)) {
                     throw new \moodle_exception($reason, 'local_rubricaia');
                 }
@@ -132,6 +145,9 @@ final class publisher {
                     $definition->rubric['criteria']['NEWID' . ($i + 1)] = $criterion;
                 }
                 $controller->update_definition($definition);
+                if ($saved) {
+                    $DB->delete_records(drafts::TABLE, ['id' => $saved->id]);
+                }
                 $transaction->allow_commit();
             } catch (\Throwable $e) {
                 $transaction->rollback($e);

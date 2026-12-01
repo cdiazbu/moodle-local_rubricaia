@@ -139,22 +139,16 @@ final class rubric {
     }
 
     /**
-     * Change one dimension in the current draft while retaining incomplete teacher edits.
+     * Bound the size of unfinished fields before storing a draft or an undo snapshot.
      *
      * @param array $raw Submitted title and rows in display order.
-     * @param string $action Structural edit to perform.
-     * @param int|null $position Zero-based row to remove.
-     * @return array Resized draft.
      */
-    public static function resize(array $raw, string $action, ?int $position = null): array {
-        $rows = $raw['criteria'];
-        $criteria = count($rows);
-        $levels = count($rows[0]['levels']);
-        // Bound the size of the session snapshot, including unfinished fields.
+    public static function check_draft(array $raw): void {
         if (\core_text::strlen($raw['title']) > 200) {
             throw new \moodle_exception('invalidtitle', 'local_rubricaia');
         }
-        foreach ($rows as $row) {
+        foreach ($raw['criteria'] as $row) {
+            self::sizes(count($raw['criteria']), count($row['levels']));
             if (\core_text::strlen($row['name']) > 200) {
                 throw new \moodle_exception('invalidcriterion', 'local_rubricaia');
             }
@@ -164,6 +158,21 @@ final class rubric {
                 }
             }
         }
+    }
+
+    /**
+     * Change one dimension in the current draft while retaining incomplete teacher edits.
+     *
+     * @param array $raw Submitted title and rows in display order.
+     * @param string $action Structural edit to perform.
+     * @param int|null $position Zero-based row to remove.
+     * @return array Resized draft.
+     */
+    public static function resize(array $raw, string $action, ?int $position = null): array {
+        self::check_draft($raw);
+        $rows = $raw['criteria'];
+        $criteria = count($rows);
+        $levels = count($rows[0]['levels']);
         switch ($action) {
             case 'addcriterion':
                 self::sizes($criteria + 1, $levels);

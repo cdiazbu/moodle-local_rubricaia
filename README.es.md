@@ -5,7 +5,7 @@ Rúbrica IA convierte el enunciado de una **Tarea** en un borrador que el docent
 ## Instalar y conectar la IA
 
 1. Entra como administrador en **Administración del sitio → Extensiones → Instalar extensiones**. En algunas traducciones, Moodle llama «Plugins» a las extensiones.
-2. Sube el ZIP completo, valida el paquete y completa la actualización. El componente se llama `local_rubricaia` y requiere **Moodle 4.5 o posterior** y el método de calificación **Rúbrica** habilitado.
+2. Sube el ZIP completo, valida el paquete y completa la actualización. El componente se llama `local_rubricaia` y requiere **Moodle 4.5 o posterior** (probado en 4.5 y 5.3) y el método de calificación **Rúbrica** habilitado.
 3. Abre **Administración del sitio → Extensiones → Extensiones locales → Rúbrica IA** y pulsa **Configurar proveedor de IA**. También puedes buscar «Proveedores de IA» en la administración.
 4. Selecciona el proveedor instalado que utiliza tu centro. En Moodle 4.5 abre sus ajustes. En las versiones que permiten varias conexiones, añade o edita una instancia del proveedor. Por ejemplo, para OpenAI pega tu clave en **Clave de API**, selecciona un modelo de texto disponible para tu cuenta, guarda y habilita el proveedor y la acción **Generar texto**. Si el sitio ya tiene una conexión activa, puedes utilizarla directamente.
 5. Abre una tarea con **Tipo de calificación → Puntuación**. En el menú de la actividad selecciona **Rúbrica IA**. En pantallas estrechas la opción puede aparecer en **Más**. Usa **Abrir ejemplo editable** para probar el editor inmediatamente o **Generar borrador con IA** para comprobar la conexión.
@@ -21,7 +21,7 @@ Rúbrica IA convierte el enunciado de una **Tarea** en un borrador que el docent
 1. **Preparar.** Revisa el enunciado precargado. En las indicaciones puedes escribir el curso, los objetivos o los criterios del currículo. Por ejemplo, «En 2.º de ESO, valora la dirección de las flechas de una cadena trófica y cómo justifican el flujo de energía».
 2. Elige **2–8 criterios**, **2–5 niveles por criterio** y el idioma de la rúbrica. Se admiten español, inglés, catalán, euskera, gallego, francés y portugués. Pulsa **Generar borrador con IA**. La primera vez, Moodle presenta su política de uso de IA.
 3. **Revisar.** Edita el nombre, los criterios y los descriptores. Cada criterio empieza en 0 y progresa con puntuaciones enteras. Puedes dar más peso a un criterio elevando su máximo. La pantalla muestra el total y el porcentaje que aporta cada criterio. Usa **Subir** y **Bajar** para ordenar los criterios. Abre **Vista previa de la rúbrica** para comparar los niveles o imprimir la matriz.
-4. **Guardar borrador en esta sesión** permite volver a esa tarea desde el mismo navegador y continuar. Se conservan las ocho tareas más recientes durante la sesión, hasta 24 horas desde la última visita. **Descartar borrador y volver** recupera el enunciado y las indicaciones.
+4. **Guardar borrador** conserva el trabajo aunque falten títulos, descriptores o puntuaciones. Puedes cerrar sesión y volver a Rúbrica IA en la misma tarea, incluso desde otro dispositivo, con tu cuenta. **Descartar borrador y volver** elimina tu copia guardada.
 5. **Aplicar.** Pulsa **Aplicar rúbrica a la tarea**. Moodle abre la definición nativa lista para usar. Desde la tarea, abre el calificador y selecciona un nivel por criterio. Si la rúbrica suma 12 puntos y la tarea vale 10, obtener 6 puntos corresponde a un 5.
 
 Hay dos plantillas en español e inglés según el idioma de la interfaz. La exposición oral general incluye tres criterios. **Un plástico en la vida cotidiana** incluye seis criterios y cuatro niveles para valorar estructura, propiedades, usos, muestras reales, presentación y comunicación oral. Ambas se pueden editar y aplicar sin conexión con un proveedor.
@@ -34,7 +34,7 @@ En la revisión puedes añadir un criterio, quitar uno concreto o cambiar el nú
 
 El docente necesita los permisos `local/rubricaia:create` y `moodle/grade:managegradingforms` en la tarea. El rol habitual de profesor con permiso de edición dispone de ambos. Las claves se administran con los permisos del sitio.
 
-La petición contiene el enunciado que el profesor ve en pantalla, sus indicaciones, el idioma y la estructura. Las entregas, las listas de alumnos y las notas quedan fuera de la petición. Moodle gestiona sus registros de IA, que pueden incluir el texto enviado y la respuesta. Los borradores del plugin se conservan temporalmente en la sesión. La definición aplicada y su autor quedan en el sistema de calificación avanzada.
+La petición contiene el enunciado que el profesor ve en pantalla, sus indicaciones, el idioma y la estructura. Las entregas, las listas de alumnos y las notas quedan fuera de la petición. Moodle gestiona sus registros de IA, que pueden incluir el texto enviado y la respuesta. Al guardar, Moodle conserva la rúbrica y si procede de una plantilla, en una copia privada para el docente y la tarea. La copia se elimina al aplicarla, descartarla o eliminar la tarea o la cuenta. Las ediciones temporales y la opción de deshacer dependen de la sesión. La definición aplicada y su autor quedan en el sistema de calificación avanzada.
 
 ## Si aparece un aviso
 

@@ -48,7 +48,7 @@
     <p class="rai-lead">{{#str}}reviewlead, local_rubricaia{{/str}}</p>
     <form action="{{url}}" method="post" data-rai-review {{#unsaved}}data-rai-unsaved{{/unsaved}}>
         {{> local_rubricaia/identity }}
-        <button hidden type="submit" name="action" value="savedraft">{{#str}}savedraft, local_rubricaia{{/str}}</button>
+        <button hidden type="submit" formnovalidate name="action" value="savedraft">{{#str}}savedraft, local_rubricaia{{/str}}</button>
         <label for="rai-title">{{#str}}title, local_rubricaia{{/str}}</label>
         <input class="form-control" id="rai-title" name="title" value="{{title}}" required maxlength="200">
         <details class="rai-preview" hidden data-rai-preview>
@@ -109,12 +109,14 @@
         </div>
         <span class="rai-visually-hidden" role="status" data-rai-position></span>
         {{#gradelocked}}<p class="alert alert-warning">{{#str}}lockeditem, local_rubricaia{{/str}}</p>{{/gradelocked}}
-        <p class="rai-save-state" role="status" hidden data-rai-state data-saved="{{#str}}sessioncurrent, local_rubricaia{{/str}}" data-pending="{{#str}}pendingchanges, local_rubricaia{{/str}}"></p>
+        <p class="rai-save-state" role="status" data-rai-state data-saved="{{draftstatus}}" data-pending="{{#str}}pendingchanges, local_rubricaia{{/str}}">
+            {{draftstatus}}
+        </p>
         <div class="rai-apply">
             <div><strong>{{#str}}totallabel, local_rubricaia{{/str}} · <output aria-live="polite" data-rai-total>{{total}}</output></strong>
                 <p>{{#str}}gradehint, local_rubricaia, {{grademax}}{{/str}}</p></div>
             <div class="rai-actions">
-                <button type="submit" class="btn rai-outline" name="action" value="savedraft">{{#str}}savedraft, local_rubricaia{{/str}}</button>
+                <button type="submit" formnovalidate class="btn rai-outline" name="action" value="savedraft">{{#str}}savedraft, local_rubricaia{{/str}}</button>
                 <button type="submit" class="btn rai-primary" name="action" value="apply">{{#str}}apply, local_rubricaia{{/str}}</button>
             </div>
         </div>
