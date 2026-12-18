@@ -88,16 +88,16 @@
             </div>
         </div>
         <div class="rai-editor-wrap" id="rai-edit-matrix" data-rai-editor>
-            <table class="rai-editor" role="table" aria-label="{{#str}}editmatrix, local_rubricaia{{/str}}">
-                <thead role="rowgroup">
-                    <tr role="row"><th scope="col" role="columnheader">{{#str}}criterion, local_rubricaia{{/str}}</th>
-                        {{#matrixlevels}}<th scope="col" role="columnheader">{{#str}}level, local_rubricaia{{/str}} {{.}}</th>{{/matrixlevels}}
+            <table class="rai-editor" aria-label="{{#str}}editmatrix, local_rubricaia{{/str}}">
+                <thead>
+                    <tr><th scope="col">{{#str}}criterion, local_rubricaia{{/str}}</th>
+                        {{#matrixlevels}}<th scope="col">{{#str}}level, local_rubricaia{{/str}} {{.}}</th>{{/matrixlevels}}
                     </tr>
                 </thead>
-                <tbody role="rowgroup" data-rai-rows data-invalidscores="{{#str}}invalidscores, local_rubricaia{{/str}}" data-points="{{#str}}score, local_rubricaia{{/str}}">
+                <tbody data-rai-rows data-invalidscores="{{#str}}invalidscores, local_rubricaia{{/str}}" data-points="{{#str}}score, local_rubricaia{{/str}}">
                 {{#rows}}
-                    <tr class="rai-criterion" role="row" data-rai-row>
-                        <th scope="row" role="rowheader">
+                    <tr class="rai-criterion" data-rai-row>
+                        <th scope="row">
                             <input type="hidden" name="roworder[]" value="{{ci}}">
                             <label class="rai-visually-hidden" id="rai-row-{{ci}}" for="rai-c-{{ci}}">{{#str}}criterion, local_rubricaia{{/str}} <span data-rai-index>{{ordinal}}</span></label>
                             <input class="form-control rai-criterion-name" id="rai-c-{{ci}}" name="name_{{ci}}" value="{{name}}" maxlength="200" required>
@@ -111,7 +111,7 @@
                             </div>
                         </th>
                         {{#levels}}
-                        <td class="rai-level" role="cell">
+                        <td class="rai-level">
                             <label class="rai-level-label" id="rai-level-{{ci}}-{{li}}" for="rai-d-{{ci}}-{{li}}">{{#str}}level, local_rubricaia{{/str}} {{ordinal}}</label>
                             <textarea class="form-control" name="descriptor_{{ci}}_{{li}}" id="rai-d-{{ci}}-{{li}}" aria-labelledby="rai-row-{{ci}} rai-level-{{ci}}-{{li}}" rows="3" required maxlength="600">{{text}}</textarea>
                             <div class="rai-score">
