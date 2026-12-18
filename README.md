@@ -1,8 +1,18 @@
-# Rúbrica IA
+# Rubric AI
 
-Build a native Moodle assignment rubric from the task brief. Teachers review the criteria, performance descriptors and scores before applying the rubric. The existing Moodle grader records the grades.
+<img src="https://github.com/cdiazbu/moodle-local_rubricaia/releases/download/v1.1.1/CD-Rubric-AI-Negro-512.png" alt="Rubric AI logo in black and white" width="112">
+
+Turn a Moodle assignment brief into a rubric you can edit, preview and use in the standard assignment grader. Start with an AI-generated draft or explore the full workflow with an editable example that needs no API key.
 
 [Guía en español](README.es.md) · [Installable ZIP](https://github.com/cdiazbu/moodle-local_rubricaia/releases/latest) · [Report an issue](https://github.com/cdiazbu/moodle-local_rubricaia/issues)
+
+## See Rubric AI in use
+
+The screenshots show the same plastics investigation from the assignment brief to the printable rubric.
+
+[Prepare the rubric](https://github.com/cdiazbu/moodle-local_rubricaia/releases/download/v1.1.1/01-Assignment-brief.png) · [Edit criteria and weights](https://github.com/cdiazbu/moodle-local_rubricaia/releases/download/v1.1.1/02-Edit-criteria-and-weights.png) · [Preview the rubric matrix](https://github.com/cdiazbu/moodle-local_rubricaia/releases/download/v1.1.1/03-Preview-rubric-matrix.png)
+
+[See the full gallery and release notes for 1.1.1](https://github.com/cdiazbu/moodle-local_rubricaia/releases/tag/v1.1.1)
 
 ## Install
 
