@@ -41,6 +41,7 @@ $string['descriptor'] = 'Descriptor';
 $string['draftcurrent'] = 'Borrador guardado en tu cuenta para esta tarea.';
 $string['draftsaved'] = 'Borrador guardado. Vuelve a esta tarea con tu cuenta para continuar.';
 $string['duplicatelevels'] = 'Dos niveles del mismo criterio tienen el mismo descriptor. Cada nivel debe describir un desempeño distinto.';
+$string['editmatrix'] = 'Editar matriz';
 $string['editstructure'] = 'Cambiar la estructura';
 $string['example1level0'] = 'Enumera ideas aisladas sin presentar el tema.';
 $string['example1level1'] = 'Presenta el tema, pero cambia de idea sin explicar la relación.';

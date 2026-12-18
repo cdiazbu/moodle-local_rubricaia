@@ -30,6 +30,8 @@ Hay dos plantillas en español e inglés según el idioma de la interfaz. La exp
 
 En la revisión puedes añadir un criterio, quitar uno concreto o cambiar el número de niveles de todos los criterios. Cada cambio de estructura conserva el trabajo en la sesión y permite recuperar la versión anterior. Guarda el borrador antes de salir. La matriz impresa incluye la tarea, el total de la rúbrica y la escala de calificación.
 
+**Editar matriz** permite cambiar directamente los descriptores y los puntos de cada nivel. En pantallas estrechas los niveles se muestran debajo del criterio. **Vista previa de la rúbrica** presenta el resultado para revisar e **Imprimir rúbrica** abre la vista de impresión.
+
 ## Permisos y datos
 
 El docente necesita los permisos `local/rubricaia:create` y `moodle/grade:managegradingforms` en la tarea. El rol habitual de profesor con permiso de edición dispone de ambos. Las claves se administran con los permisos del sitio.

@@ -12,7 +12,7 @@ Tested on Moodle 4.5 and 5.3. Requires Moodle 4.5 or later, Assignments and the 
 
 1. Open a new assignment with point grading as an editing teacher. Choose **Rubric AI** in the activity navigation or the **More** menu.
 2. Choose the oral presentation template (three criteria) or the plastics investigation (six criteria). Open the editable example.
-3. Edit descriptors and scores, move criteria, and check their percentage weights. Preview the matrix to compare levels or print it. Score each criterion from zero in strictly increasing whole numbers.
+3. Use **Edit matrix** to edit descriptors and scores side by side, move criteria and check their percentage weights. On narrow screens the levels stack below each criterion. Select **Preview rubric** for a read-only view, or **Print rubric** to print it. Score each criterion from zero in strictly increasing whole numbers.
 4. Select **Save draft** at any point, even with empty titles, descriptors or scores. Reopen Rubric AI on the same assignment with the same account in a later session to continue. Complete the rubric before applying it. Moodle opens the native grading definition and scales the rubric total to the assignment maximum. Applying requires a point-graded assignment without grades or an existing grading definition.
 
 ## Editing the structure

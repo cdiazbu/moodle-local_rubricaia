@@ -41,6 +41,7 @@ $string['descriptor'] = 'Descriptor';
 $string['draftcurrent'] = 'Draft saved to your account for this assignment.';
 $string['draftsaved'] = 'Draft saved. Return to this assignment with the same account to continue.';
 $string['duplicatelevels'] = 'Two levels in the same criterion have the same descriptor. Describe a different performance at each level.';
+$string['editmatrix'] = 'Edit matrix';
 $string['editstructure'] = 'Change rubric structure';
 $string['example1level0'] = 'Lists isolated ideas without introducing the topic.';
 $string['example1level1'] = 'Introduces the topic but moves between ideas without explaining their relationship.';

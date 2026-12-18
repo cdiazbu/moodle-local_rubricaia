@@ -4,8 +4,12 @@
 
     function setupReview(review) {
         const list = review.querySelector('[data-rai-rows]');
+        const editor = review.querySelector('[data-rai-editor]');
         const preview = review.querySelector('[data-rai-preview]');
         const matrix = preview.querySelector('table');
+        const editMode = review.querySelector('[data-rai-edit-mode]');
+        const previewMode = review.querySelector('[data-rai-preview-mode]');
+        const print = review.querySelector('[data-rai-print]');
         const status = review.querySelector('[data-rai-state]');
         let dirty = review.hasAttribute('data-rai-unsaved');
         function beforeLeave(event) {
@@ -59,8 +63,18 @@
             });
         }
 
+        function showPreview(active) {
+            if (active) {
+                renderMatrix(Array.from(list.rows));
+            }
+            editMode.setAttribute('aria-pressed', String(!active));
+            previewMode.setAttribute('aria-pressed', String(active));
+            editor.hidden = active;
+            preview.hidden = !active;
+        }
+
         function refresh() {
-            const rows = Array.from(list.children);
+            const rows = Array.from(list.rows);
             const maxima = rows.map(row => {
                 const scores = Array.from(row.querySelectorAll('[data-rai-score]'));
                 scores.forEach((input, i) => {
@@ -89,12 +103,13 @@
                 row.querySelector('[data-rai-weight]').textContent = total > 0 ? percent.format(maxima[index] / total) : '—';
                 row.querySelector('[data-rai-move="up"]').disabled = index === 0;
                 row.querySelector('[data-rai-move="down"]').disabled = index === rows.length - 1;
-                row.querySelector('.rai-row-tools').hidden = false;
+                row.querySelector('.rai-weight').hidden = false;
+                row.querySelector('.rai-moves').hidden = false;
                 row.querySelectorAll('.rai-move, .rai-remove').forEach(button => {
                     button.setAttribute('aria-label', button.textContent.trim() + ' · ' + row.querySelector('.rai-criterion-name').value);
                 });
             });
-            if (preview.open) {
+            if (!preview.hidden) {
                 renderMatrix(rows);
             }
         }
@@ -115,7 +130,7 @@
             updateStatus(true);
             (button.disabled ? row.querySelector('[data-rai-move]:enabled') : button).focus();
             review.querySelector('[data-rai-position]').textContent =
-                row.querySelector('legend').textContent.trim() + ' · ' + row.querySelector('.rai-criterion-name').value;
+                row.querySelector('label').textContent.trim() + ' · ' + row.querySelector('.rai-criterion-name').value;
         });
         review.addEventListener('input', () => {
             refresh();
@@ -129,14 +144,20 @@
                 window.removeEventListener('beforeunload', beforeLeave);
             }
         });
-        preview.addEventListener('toggle', () => {
-            if (preview.open) {
-                renderMatrix(Array.from(list.children));
+        review.addEventListener('invalid', event => {
+            if (editor.hidden && editor.contains(event.target)) {
+                showPreview(false);
             }
+        }, true);
+        editMode.addEventListener('click', () => showPreview(false));
+        previewMode.addEventListener('click', () => showPreview(true));
+        print.addEventListener('click', () => {
+            showPreview(true);
+            window.print();
         });
-        preview.querySelector('[data-rai-print]').addEventListener('click', () => window.print());
         refresh();
-        preview.hidden = false;
+        review.querySelector('[data-rai-modes]').hidden = false;
+        print.hidden = false;
     }
 
     function init() {
