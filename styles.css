@@ -276,6 +276,7 @@
     border-collapse: collapse;
     table-layout: fixed;
     color: var(--rai-ink);
+    border-bottom: 1px solid var(--rai-line);
 }
 
 .local-rubricaia .rai-editor th,
@@ -303,11 +304,6 @@
 .local-rubricaia .rai-editor td + td,
 .local-rubricaia .rai-matrix td + td {
     border-left: 1px solid var(--rai-line);
-}
-
-.local-rubricaia .rai-editor,
-.local-rubricaia .rai-matrix {
-    border-bottom: 1px solid var(--rai-line);
 }
 
 .local-rubricaia .rai-criterion-name {
@@ -367,6 +363,11 @@
 .local-rubricaia .rai-level textarea {
     font-size: .92rem;
     min-height: 5.2rem;
+    field-sizing: content;
+}
+
+.local-rubricaia .rai-editor :is(input, textarea) {
+    scroll-margin-bottom: 7rem;
 }
 
 .local-rubricaia .rai-score {
